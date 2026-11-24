@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FiCalendar, FiDownload, FiFileText, FiImage, FiShield, FiVideo } from "react-icons/fi";
 import { MdPalette } from "react-icons/md";
 import { downloads } from "@/data/downloads";
@@ -43,9 +44,18 @@ const RESOURCE_ICONS: Record<string, React.ElementType> = {
 
 type TabKey = "photos" | "videos" | "downloads";
 
+/** Categories the site links to directly, e.g. `/media?category=community-mission`. */
+const LINKED_CATEGORIES = ["Parade", "Sport", "Community Mission"];
+
+const slugify = (value: string) =>
+  value.trim().toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export function MediaPageContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const categorySlug = searchParams.get("category");
   const [tab, setTab] = useState<TabKey>("photos");
-  const [category, setCategory] = useState("All");
   const [viewer, setViewer] = useState<{ set: "photos" | "videos"; index: number } | null>(null);
   const { data: photosData, isLoading: photosLoading, isError: photosError } = useGetPublicGallery("photo");
   const { data: videosData, isLoading: videosLoading } = useGetPublicGallery("video");
@@ -78,11 +88,24 @@ export function MediaPageContent() {
     [videosData],
   );
 
-  const categories = useMemo(
-    () => ["All", ...Array.from(new Set(photos.map((p) => p.category)))],
-    [photos],
-  );
+  // The selected category lives in the URL so links can open a filtered view.
+  const linkedCategory = LINKED_CATEGORIES.find((c) => slugify(c) === categorySlug);
+  const categories = useMemo(() => {
+    const present = Array.from(new Set(photos.map((p) => p.category)));
+    // A linked category stays selectable even before it has photos.
+    if (linkedCategory && !present.includes(linkedCategory)) present.push(linkedCategory);
+    return ["All", ...present];
+  }, [photos, linkedCategory]);
+  const category = categories.find((c) => c !== "All" && slugify(c) === categorySlug) ?? "All";
   const shownPhotos = category === "All" ? photos : photos.filter((p) => p.category === category);
+
+  const setCategory = (next: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "All") params.delete("category");
+    else params.set("category", slugify(next));
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   const photoItems: MediaViewerItem[] = shownPhotos.map((p) => ({ type: "photo", url: p.src, title: p.title, alt: p.alt }));
   const videoItems: MediaViewerItem[] = videos.map((v) => ({ type: "video", url: v.url, title: v.title, alt: v.alt }));
@@ -140,7 +163,7 @@ export function MediaPageContent() {
           {/* Photos */}
           {tab === "photos" && (
             <div role="tabpanel" aria-label="Photos">
-              {categories.length > 2 ? (
+              {categories.length > 2 || category !== "All" ? (
                 <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 md:mx-0 md:mb-10 md:flex-wrap md:overflow-visible md:px-0" role="group" aria-label="Filter photos by category">
                   {categories.map((c) => (
                     <button
@@ -168,7 +191,13 @@ export function MediaPageContent() {
                   ))}
                 </div>
               ) : shownPhotos.length === 0 ? (
-                <EmptyState text="Photos will appear here once published from the admin portal." />
+                <EmptyState
+                  text={
+                    category === "All"
+                      ? "Photos will appear here once published from the admin portal."
+                      : `No ${category.toLowerCase()} photos have been published yet.`
+                  }
+                />
               ) : (
                 <>
                 {/* Phones: lead photo full width, the rest in a tight two-column mosaic. */}

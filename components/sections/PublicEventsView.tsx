@@ -235,7 +235,7 @@ export function PublicEventsView({
       />
 
       {/* Upcoming */}
-      <section className="section-y bg-ivory" aria-labelledby="upcoming-heading">
+      <section id="upcoming" className="section-y bg-ivory" aria-labelledby="upcoming-heading">
         <div className="container-site">
           <Reveal className="mb-8 flex flex-col justify-between gap-3 border-b border-line pb-6 md:mb-12 md:flex-row md:items-end md:gap-4 md:pb-8">
             <div>

@@ -179,7 +179,7 @@ export function HeroSection() {
               </div>
               <figcaption className="flex items-center justify-between px-2 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">
                 <span>On parade</span>
-                <span className="text-gold">PBA</span>
+                <span className="text-gold">PBARA</span>
               </figcaption>
             </motion.div>
           </motion.figure>

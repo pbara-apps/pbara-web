@@ -34,7 +34,7 @@ export function IdentitySection() {
                 id="identity-heading"
                 className="display-md mt-6 text-balance text-ink"
               >
-                A Baptist missionary organisation for boys — found wherever
+                A Baptist missionary organisation for boys, found wherever
                 there are Baptists.
               </h2>
             </Reveal>
