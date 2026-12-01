@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRef } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { ButtonLink } from "@/components/site/primitives";
-import { EASE, usePrefersReducedMotion } from "@/components/site/motion";
+import { CountUp, EASE, usePrefersReducedMotion } from "@/components/site/motion";
+import type { HeroStat } from "@/types";
 
 
 const HEADLINE: { text: string; accent?: boolean }[] = [
@@ -18,9 +19,10 @@ const HEADLINE: { text: string; accent?: boolean }[] = [
 
 /**
  * Homepage hero: editorial headline on the left, edge-bleeding photograph on
- * the right with a smaller overlapping parade image.
+ * the right with a smaller overlapping parade image. Association figures
+ * (admin-managed hero stats) sit on a strip along the bottom edge.
  */
-export function HeroSection() {
+export function HeroSection({ stats = [] }: { stats?: HeroStat[] }) {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -53,7 +55,7 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:calc(100%/6)_100%]" />
       </div>
 
-      <div className="container-site relative grid min-h-[calc(100svh-112px)] items-end gap-12 pb-10 pt-10 sm:pb-14 lg:grid-cols-12 lg:items-center lg:gap-6 lg:pb-24 lg:pt-6">
+      <div className="container-site relative grid min-h-[calc(100svh-190px)] items-end gap-12 pb-10 pt-10 sm:pb-14 lg:grid-cols-12 lg:items-center lg:gap-6 lg:pb-24 lg:pt-6">
         {/* Copy */}
         <div className="relative z-10 lg:col-span-7">
           <motion.p {...fade(0)} className="eyebrow mb-6 flex items-center gap-3 text-white/70 lg:mb-8 lg:text-white/60">
@@ -83,18 +85,10 @@ export function HeroSection() {
 
           <motion.p
             {...fade(0.6)}
-            className="mt-5 max-w-[34rem] text-[16px] leading-relaxed text-white/80 text-pretty sm:hidden"
+            className="mt-5 max-w-[30rem] text-[16px] leading-relaxed text-white/80 text-pretty sm:mt-6 sm:text-lg md:text-xl lg:mt-8 lg:text-white/70"
           >
             Training boys and young men in faith, discipline and Christlike
             character.
-          </motion.p>
-          <motion.p
-            {...fade(0.6)}
-            className="mt-6 hidden max-w-[34rem] text-lg leading-relaxed text-white/80 text-pretty sm:block lg:mt-8 lg:text-white/70 md:text-xl"
-          >
-            The Royal Ambassadors of the Pentecost Baptist Association train
-            boys and young men in faith, discipline and Christlike character —
-            through discipleship, drill, camping, missions and service.
           </motion.p>
 
           <motion.div {...fade(0.72)} className="mt-8 flex flex-col gap-2 sm:flex-row sm:gap-3 lg:mt-10">
@@ -186,6 +180,26 @@ export function HeroSection() {
         </div>
       </div>
 
+      {stats.length > 0 ? (
+        <div className="relative z-10 bg-white text-ink">
+          <ul className="container-site grid grid-cols-3" aria-label="Association at a glance">
+            {stats.slice(0, 3).map((s, i) => (
+              <li
+                key={s.label}
+                className={`min-w-0 py-5 sm:py-8 ${i > 0 ? "border-l border-line pl-3.5 min-[400px]:pl-5 sm:pl-10" : "pr-2"}`}
+              >
+                <p className="font-heading text-[clamp(1.9rem,9vw,2.6rem)] font-extrabold leading-none tracking-[-0.05em] sm:text-[clamp(2.75rem,5vw,4.25rem)]">
+                  <CountUp to={s.end} />
+                  <span className="text-gold">{s.suffix}</span>
+                </p>
+                <p className="eyebrow mt-2.5 text-[9.5px] leading-[1.5] tracking-[0.12em] text-text-muted min-[400px]:text-[10.5px] sm:mt-3 sm:text-[11px] sm:tracking-[0.18em]">
+                  {s.label}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

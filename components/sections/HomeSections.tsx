@@ -96,14 +96,10 @@ export function HomeLeadership() {
       <div className="container-site">
         <div className="grid gap-8 md:gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
-            <Eyebrow index="05">Leadership</Eyebrow>
+            <Eyebrow index="04">Leadership</Eyebrow>
             <h2 id="leadership-heading" className="display-md mt-6 text-balance text-ink">
               The Executive Council
             </h2>
-            <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-text-muted md:mt-6 md:text-[17px]">
-              Officers entrusted with the spiritual and social development of
-              every ambassador in the association.
-            </p>
             <ArrowLink href="/executives" className="mt-6 hidden md:inline-flex">
               Meet the full council
             </ArrowLink>
@@ -130,125 +126,57 @@ export function HomeLeadership() {
   );
 }
 
-/* ───────────────────────── Chapters index ───────────────────────── */
+/* ───────────────────────── Chapters ───────────────────────── */
 
-const CHAPTER_PREVIEW = 12;
-/** Phones show a shorter index; the search box covers the rest. */
-const CHAPTER_PREVIEW_MOBILE = 6;
-
+/** Compact band: chapter count, a search that opens the directory, and a link to all chapters. */
 export function HomeChapters() {
   const { chapters, isLoading } = useChapters();
-  const preview = chapters.slice(0, CHAPTER_PREVIEW);
-  const remaining = chapters.length - preview.length;
-  const remainingMobile = chapters.length - Math.min(chapters.length, CHAPTER_PREVIEW_MOBILE);
+  const count = chapters.length;
 
   return (
     <section className="grain relative overflow-hidden bg-ink text-white" aria-labelledby="chapters-heading">
-      <div className="container-site section-y relative">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <Reveal className="lg:col-span-7">
-            <Eyebrow index="06" tone="dark">
+      <div className="container-site relative py-14 md:py-20">
+        <Reveal className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div className="lg:col-span-6">
+            <Eyebrow index="05" tone="dark">
               Chapters
             </Eyebrow>
             <h2 id="chapters-heading" className="display-lg mt-6 text-balance">
-              {chapters.length > 0 ? (
+              {!isLoading && count > 0 ? (
                 <>
-                  <span className="text-gold">{chapters.length}</span> chapters.
+                  <span className="text-gold">{count}</span> chapters.
+                  <br />
                   One brotherhood.
                 </>
               ) : (
-                "Our chapters. One brotherhood."
+                <>
+                  Our chapters.
+                  <br />
+                  One brotherhood.
+                </>
               )}
             </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="lg:col-span-5">
-            <p className="text-[16px] leading-relaxed text-white/65 md:text-lg">
-              Royal Ambassadors meet in local church chapters across the
-              Pentecost Baptist Association. Find the chapter closest to you.
-            </p>
-            <ButtonLink href="/chapters" variant="gold" className="mt-7 hidden md:inline-flex">
-              Find a chapter
-            </ButtonLink>
-            {/* Phones: search straight into the directory (works without JS). */}
-            <form action="/chapters" method="get" role="search" className="mt-6 md:hidden">
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] lg:col-span-6">
+            {/* Searches straight into the directory (works without JS). */}
+            <form action="/chapters" method="get" role="search">
               <label className="relative block">
                 <span className="sr-only">Search chapters</span>
                 <FiSearch className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden />
                 <input
                   type="search"
                   name="q"
-                  placeholder="Find a chapter"
-                  className="h-[54px] w-full rounded-full border border-white/15 bg-white/[0.07] pl-12 pr-[7.5rem] text-[16px] text-white outline-none transition-colors placeholder:text-white/45 focus:border-gold focus:bg-white/10"
+                  placeholder="Find a chapter or church"
+                  className="h-[52px] w-full rounded-full border border-white/15 bg-white/[0.07] pl-12 pr-5 text-[16px] text-white outline-none transition-colors placeholder:text-white/45 focus:border-gold focus:bg-white/10"
                 />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 h-[42px] -translate-y-1/2 rounded-full bg-gold px-5 text-[14px] font-semibold text-ink active:scale-[0.98]"
-                >
-                  Search
-                </button>
               </label>
             </form>
-          </Reveal>
-        </div>
-
-        {isLoading ? (
-          <div className="mt-10 grid gap-px sm:grid-cols-2 md:mt-16 lg:grid-cols-3" aria-hidden>
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="h-24 animate-pulse border-t border-white/10 bg-white/[0.02]" />
-            ))}
+            <ButtonLink href="/chapters" variant="gold" className="min-h-[52px]">
+              {count > 0 ? `See all ${count} chapters` : "See all chapters"}
+            </ButtonLink>
           </div>
-        ) : (
-          <Stagger as="ol" className="mt-10 grid sm:grid-cols-2 md:mt-16 lg:grid-cols-3 lg:gap-x-10">
-            {preview.map((c, i) => (
-              <StaggerItem as="li" key={c.id} className={i >= CHAPTER_PREVIEW_MOBILE ? "max-md:hidden" : undefined}>
-                <Link
-                  href={`/chapters?q=${encodeURIComponent(c.chapterName)}`}
-                  className="group flex items-center gap-4 border-t border-white/10 py-4 transition-colors active:bg-white/[0.03] md:gap-5 md:py-6"
-                >
-                  <span className="font-mono text-[11px] tabular-nums text-white/35 transition-colors group-hover:text-gold">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-heading text-[18px] font-bold tracking-[-0.02em] transition-transform duration-500 ease-brand group-hover:translate-x-1 md:text-[22px]">
-                      {c.chapterName}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-white/45 md:mt-1 md:text-sm">
-                      {c.churchName}
-                    </span>
-                  </span>
-                  <FiArrowUpRight
-                    className="h-5 w-5 shrink-0 text-white/25 transition-all duration-500 group-hover:rotate-45 group-hover:text-gold"
-                    aria-hidden
-                  />
-                </Link>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        )}
-
-        {remainingMobile > 0 ? (
-          <div className="border-t border-white/10 pt-6 md:hidden">
-            <Link
-              href="/chapters"
-              className="flex min-h-[52px] items-center justify-between rounded-full bg-white/[0.07] px-6 text-[14px] font-semibold text-white active:bg-white/10"
-            >
-              Browse all {chapters.length} chapters
-              <FiArrowRight className="h-4 w-4 text-gold" aria-hidden />
-            </Link>
-          </div>
-        ) : null}
-
-        {remaining > 0 ? (
-          <div className="mt-2 hidden border-t border-white/10 pt-8 md:block">
-            <Link
-              href="/chapters"
-              className="group inline-flex items-center gap-2 font-semibold text-white/80 transition-colors hover:text-gold"
-            >
-              + {remaining} more chapters in the directory
-              <FiArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" aria-hidden />
-            </Link>
-          </div>
-        ) : null}
+        </Reveal>
       </div>
     </section>
   );
@@ -265,9 +193,9 @@ export function HomeNews({ items }: { items: NewsItem[] }) {
       <div className="container-site">
         <Reveal className="flex flex-col justify-between gap-6 border-b border-line pb-6 md:flex-row md:items-end md:pb-8">
           <div>
-            <Eyebrow index="07">Newsroom</Eyebrow>
+            <Eyebrow index="06">Newsroom</Eyebrow>
             <h2 id="news-heading" className="display-md mt-5 text-ink md:mt-6">
-              Latest from the association
+              Latest news
             </h2>
           </div>
           <ArrowLink href="/news" className="hidden md:inline-flex">All news &amp; announcements</ArrowLink>
@@ -302,7 +230,6 @@ export function HomeNews({ items }: { items: NewsItem[] }) {
                 <h3 className="mt-3 pr-6 font-heading text-[24px] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance">
                   {lead.title}
                 </h3>
-                <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-white/65">{lead.excerpt}</p>
               </div>
             </Link>
           </Reveal>
@@ -327,14 +254,11 @@ export function HomeNews({ items }: { items: NewsItem[] }) {
               <h3 className="mt-3 font-heading text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-ink transition-colors group-hover:text-primary md:text-[34px] text-balance">
                 {lead.title}
               </h3>
-              <p className="mt-4 line-clamp-3 max-w-2xl text-[17px] leading-relaxed text-text-muted">
-                {lead.excerpt}
-              </p>
             </Link>
           </Reveal>
 
           <Stagger as="ul" className="lg:col-span-5">
-            {rest.slice(0, 3).map((item) => (
+            {rest.slice(0, 2).map((item) => (
               <StaggerItem as="li" key={item.id} className="border-b border-line first:pt-0 last:border-0">
                 <Link href={newsArticlePath(item)} className="group grid grid-cols-[5.5rem_1fr] items-center gap-4 py-4 active:bg-white/60 md:grid-cols-[1fr_9rem] md:items-start md:gap-5 md:py-6">
                   <div className="min-w-0 md:order-none max-md:order-2">
@@ -390,16 +314,11 @@ export function ClosingCta() {
 
       <div className="container-site relative py-20 text-center sm:py-28 md:py-40">
         <Reveal>
-          <p className="eyebrow text-gold">RA motto</p>
           <h2 id="cta-heading" className="display-xl mx-auto mt-6 max-w-5xl text-[clamp(2.2rem,10.5vw,3rem)] text-balance sm:mt-8 sm:text-[clamp(2.75rem,7.2vw,6.75rem)]">
             <span className="text-gold">“</span>It is easier to{" "}
             <em className="font-extrabold italic text-gold">mould</em> boys
             than to mend men.<span className="text-gold">”</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-white/70 sm:mt-8 sm:text-lg">
-            Royal Ambassadors grow up in their local Baptist church. Find the
-            chapter in your church — or talk to us about starting one.
-          </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:mt-12 sm:flex-row">
             <ButtonLink href="/chapters" variant="gold">
               Find your church&apos;s chapter

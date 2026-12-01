@@ -48,9 +48,13 @@ const config: Config = {
           "0%": { transform: "translateY(-100%)" },
           "100%": { transform: "translateY(200%)" },
         },
+        marquee: {
+          to: { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "scroll-cue": "scroll-cue 2.4s cubic-bezier(0.65,0,0.35,1) infinite",
+        marquee: "marquee 60s linear infinite",
       },
     },
   },
