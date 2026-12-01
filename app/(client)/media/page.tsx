@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MediaPageContent } from "@/components/sections/MediaPageContent";
 
@@ -23,5 +24,10 @@ export const metadata: Metadata = {
 };
 
 export default function MediaPage() {
-  return <MediaPageContent />;
+  // MediaPageContent reads the `?category=` filter from the URL.
+  return (
+    <Suspense>
+      <MediaPageContent />
+    </Suspense>
+  );
 }

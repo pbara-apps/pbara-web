@@ -22,7 +22,6 @@ const NAV: NavItem[] = [
       { href: "/about", label: "Who we are", description: "Our heritage and identity" },
       { href: "/about#mission", label: "Mission & vision", description: "What we stand for" },
       { href: "/about#objectives", label: "Cardinal objectives", description: "The seven aims of RA" },
-      { href: "/about#director", label: "Director's desk", description: "A word from the Director" },
     ],
   },
   {

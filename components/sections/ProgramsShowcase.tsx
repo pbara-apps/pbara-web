@@ -7,13 +7,13 @@ import { cn } from "@/lib/cn";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { ArrowLink, ButtonLink, Eyebrow } from "@/components/site/primitives";
 import { SwipeRail } from "@/components/site/SwipeRail";
+import { GalleryReel } from "@/components/media/GalleryReel";
 
 type Tile = {
   title: string;
-  body: string;
   href: string;
   className: string;
-  tone: "photo" | "gold" | "navy";
+  tone: "photo" | "gold";
   image?: string;
   imageAlt?: string;
   imagePosition?: string;
@@ -23,8 +23,7 @@ type Tile = {
 const TILES: Tile[] = [
   {
     title: "Parade & Drills",
-    body: "Drill and parade build the discipline, bearing and teamwork that mark every Royal Ambassador.",
-    href: "/events",
+    href: "/media?category=parade",
     tone: "photo",
     image: "/images/ra-march.jpg",
     imageAlt: "A Royal Ambassador marching in full uniform on the parade ground",
@@ -34,34 +33,32 @@ const TILES: Tile[] = [
   },
   {
     title: "Annual Camping Exercise",
-    body: "Our flagship gathering — days of worship, training, outdoor activity and fellowship for ambassadors across the association.",
     href: "/events",
-    tone: "gold",
+    tone: "photo",
+    image: "/images/leaders-at-camp.jpg",
+    imageAlt: "Officers saluting at the annual camp",
     className: "lg:col-span-5 min-h-[18rem]",
     tag: "Flagship",
   },
   {
-    title: "Bible Study & Fellowship",
-    body: "Studying Scripture together grounds each ambassador in personal faith and discipleship.",
-    href: "/events",
+    title: "Upcoming Events",
+    href: "/events#upcoming",
     tone: "photo",
     image: "/images/event-cv.jpeg",
     imageAlt: "Ambassadors and leaders gathered in a church hall",
     className: "lg:col-span-5 min-h-[18rem]",
-    tag: "Faith",
+    tag: "Events",
   },
   {
     title: "Sports & Competitions",
-    body: "Inter-chapter competitions, like the JIF football tournament, build teamwork and healthy brotherhood.",
-    href: "/events",
-    tone: "navy",
+    href: "/media?category=sport",
+    tone: "gold",
     className: "lg:col-span-4 min-h-[18rem]",
     tag: "Brotherhood",
   },
   {
     title: "Community Outreach",
-    body: "Mission action in our communities — serving others as an expression of Christ's love.",
-    href: "/events",
+    href: "/media?category=community-mission",
     tone: "photo",
     image: "/images/ra-assembly.jpg",
     imageAlt: "Ambassadors, auxiliary members and leaders together outdoors",
@@ -70,7 +67,6 @@ const TILES: Tile[] = [
   },
   {
     title: "Leadership Development",
-    body: "Officers and senior ambassadors are trained to lead with integrity and serve the association.",
     href: "/executives",
     tone: "photo",
     image: "/images/patrons.jpeg",
@@ -81,6 +77,21 @@ const TILES: Tile[] = [
   },
 ];
 
+/** Faint football watermark that gives the gold (sports) tile its visual. */
+function SportsBallArt({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden
+      className={cn("pointer-events-none absolute text-ink/[0.14] transition-transform duration-700 ease-brand group-hover:rotate-12", className)}
+    >
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="5" />
+      <path d="m50 30 17 12-6.5 20h-21L33 42Z" fill="currentColor" />
+      <path d="M50 30V8m17 34 20-8M60.5 62l12 18m-33-18-12 18M33 42l-20-8" stroke="currentColor" strokeWidth="4" />
+    </svg>
+  );
+}
+
 function TileCard({ tile }: { tile: Tile }) {
   const isPhoto = tile.tone === "photo";
   return (
@@ -89,7 +100,6 @@ function TileCard({ tile }: { tile: Tile }) {
       className={cn(
         "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-7 transition-shadow duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 md:p-8",
         tile.tone === "gold" && "bg-gold text-ink",
-        tile.tone === "navy" && "bg-primary text-white",
         isPhoto && "bg-ink text-white",
       )}
     >
@@ -109,6 +119,7 @@ function TileCard({ tile }: { tile: Tile }) {
           />
         </>
       ) : null}
+      {tile.tone === "gold" ? <SportsBallArt className="-bottom-10 -right-10 w-56 md:w-64" /> : null}
 
       <div className="relative flex items-start justify-between gap-4">
         <span
@@ -132,19 +143,9 @@ function TileCard({ tile }: { tile: Tile }) {
         </span>
       </div>
 
-      <div className="relative mt-16">
-        <h3 className="font-heading text-[26px] font-bold leading-tight tracking-[-0.03em] md:text-[30px]">
-          {tile.title}
-        </h3>
-        <p
-          className={cn(
-            "mt-3 max-w-md text-[15px] leading-relaxed",
-            tile.tone === "gold" ? "text-ink/75" : "text-white/75",
-          )}
-        >
-          {tile.body}
-        </p>
-      </div>
+      <h3 className="relative mt-16 max-w-md font-heading text-[26px] font-bold leading-tight tracking-[-0.03em] md:text-[30px]">
+        {tile.title}
+      </h3>
     </Link>
   );
 }
@@ -173,11 +174,10 @@ function FeaturedProgram({ tile }: { tile: Tile }) {
         <span className="eyebrow text-white/80">{tile.tag}</span>
       </div>
       <div className="absolute inset-x-5 bottom-6 sm:inset-x-8">
-        <h3 className="font-heading text-[clamp(2rem,9.5vw,2.75rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-          {tile.title}
-        </h3>
-        <div className="mt-4 flex items-end justify-between gap-5">
-          <p className="max-w-[17rem] text-[15px] leading-relaxed text-white/80">{tile.body}</p>
+        <div className="flex items-end justify-between gap-5">
+          <h3 className="font-heading text-[clamp(2rem,9.5vw,2.75rem)] font-extrabold leading-[0.98] tracking-[-0.04em]">
+            {tile.title}
+          </h3>
           <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold text-ink">
             <FiArrowUpRight className="h-5 w-5" />
           </span>
@@ -187,7 +187,7 @@ function FeaturedProgram({ tile }: { tile: Tile }) {
   );
 }
 
-function ProgramSlide({ tile, index }: { tile: Tile; index: number }) {
+function ProgramSlide({ tile }: { tile: Tile }) {
   const isPhoto = tile.tone === "photo" && tile.image;
   return (
     <Link
@@ -195,7 +195,6 @@ function ProgramSlide({ tile, index }: { tile: Tile; index: number }) {
       className={cn(
         "group relative flex aspect-[3/4] flex-col overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2",
         tile.tone === "gold" && "bg-gold text-ink",
-        tile.tone === "navy" && "grain bg-primary text-white",
         isPhoto && "bg-ink text-white",
       )}
     >
@@ -220,12 +219,11 @@ function ProgramSlide({ tile, index }: { tile: Tile; index: number }) {
               <FiArrowUpRight className="h-4 w-4" />
             </span>
             <h3 className="pr-8 font-heading text-[21px] font-bold leading-tight tracking-[-0.025em]">{tile.title}</h3>
-            <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-white/65">{tile.body}</p>
           </div>
         </>
       ) : (
         <>
-          {/* Colour cards: an oversized index carries the composition. */}
+          {/* Colour cards: the football watermark carries the composition. */}
           <div className="flex items-center justify-between p-5">
             <span className={cn("eyebrow", tile.tone === "gold" ? "text-ink/70" : "text-gold")}>{tile.tag}</span>
             <span
@@ -238,20 +236,9 @@ function ProgramSlide({ tile, index }: { tile: Tile; index: number }) {
               <FiArrowUpRight className="h-4 w-4" />
             </span>
           </div>
-          <span
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2 font-heading text-[9.5rem] font-extrabold leading-none tracking-[-0.08em]",
-              tile.tone === "gold" ? "text-ink/[0.08]" : "text-white/[0.06]",
-            )}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
+          <SportsBallArt className="-right-8 top-1/2 w-48 -translate-y-1/2" />
           <div className="relative mt-auto p-5">
             <h3 className="font-heading text-[26px] font-extrabold leading-[1.02] tracking-[-0.035em]">{tile.title}</h3>
-            <p className={cn("mt-3 text-[14px] leading-relaxed", tile.tone === "gold" ? "text-ink/75" : "text-white/70")}>
-              {tile.body}
-            </p>
           </div>
         </>
       )}
@@ -272,12 +259,12 @@ function MobilePrograms() {
           <p className="eyebrow text-text-muted">Swipe</p>
         </div>
         <SwipeRail label="Programs and activities" itemClassName="w-[74%] max-w-[19rem]">
-          {rest.map((tile, i) => (
-            <ProgramSlide key={tile.title} tile={tile} index={i + 1} />
+          {rest.map((tile) => (
+            <ProgramSlide key={tile.title} tile={tile} />
           ))}
         </SwipeRail>
       </Reveal>
-      <div className="mt-8">
+      <div className="mt-6">
         <ArrowLink href="/events">See events &amp; programs</ArrowLink>
       </div>
     </div>
@@ -288,26 +275,17 @@ export function ProgramsShowcase() {
   return (
     <section className="section-y bg-ivory" aria-labelledby="programs-heading">
       <div className="container-site">
-        <div className="mb-10 grid gap-5 md:mb-14 md:gap-8 lg:grid-cols-12 lg:items-end">
-          <Reveal className="lg:col-span-7">
+        <Reveal className="mb-10 flex flex-col justify-between gap-6 md:mb-14 md:flex-row md:items-end">
+          <div>
             <Eyebrow index="03">Programs &amp; activities</Eyebrow>
-            <h2
-              id="programs-heading"
-              className="display-lg mt-6 text-balance text-ink"
-            >
-              Formation through faith, drill and fellowship.
+            <h2 id="programs-heading" className="display-lg mt-6 text-balance text-ink">
+              Life in RA
             </h2>
-          </Reveal>
-          <Reveal delay={0.1} className="lg:col-span-5">
-            <p className="text-[16px] leading-relaxed text-text-muted md:text-lg">
-              Every activity is designed to grow boys spiritually, mentally,
-              physically and socially — preparing them for a life of service.
-            </p>
-            <ButtonLink href="/events" variant="navy" className="mt-7 hidden md:inline-flex">
-              See events &amp; programs
-            </ButtonLink>
-          </Reveal>
-        </div>
+          </div>
+          <ButtonLink href="/events" variant="navy" className="hidden md:inline-flex">
+            See events &amp; programs
+          </ButtonLink>
+        </Reveal>
 
         <MobilePrograms />
 
@@ -318,6 +296,14 @@ export function ProgramsShowcase() {
             </StaggerItem>
           ))}
         </Stagger>
+
+        <Reveal className="mt-12 md:mt-16">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <p className="eyebrow text-ink">From the gallery</p>
+            <ArrowLink href="/media" className="min-h-0">See all media</ArrowLink>
+          </div>
+          <GalleryReel />
+        </Reveal>
       </div>
     </section>
   );

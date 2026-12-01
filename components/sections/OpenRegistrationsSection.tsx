@@ -9,7 +9,6 @@ import {
 import { ImageReveal, Reveal } from "@/components/site/motion";
 import { ArrowLink, ButtonLink } from "@/components/site/primitives";
 import { registrationPath } from "@/lib/api/program";
-import { previewText } from "@/lib/format";
 import type { RegistrationProgram } from "@/types";
 
 interface OpenRegistrationsSectionProps {
@@ -76,11 +75,6 @@ export function OpenRegistrationsSection({
               >
                 {lead.title}
               </h2>
-              {lead.description ? (
-                <p className="mt-5 line-clamp-4 max-w-xl text-[16px] leading-relaxed text-white/70">
-                  {previewText(lead.description)}
-                </p>
-              ) : null}
             </Reveal>
 
             <Reveal delay={0.1} className="mt-auto pt-10">
