@@ -2,6 +2,7 @@
 
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { Eyebrow } from "@/components/site/primitives";
+import { cn } from "@/lib/cn";
 
 const PILLARS = [
   {
@@ -79,7 +80,7 @@ export function MissionBand({
             <StaggerItem
               as="li"
               key={p.title}
-              className="group grid grid-cols-[2rem_1fr] gap-x-2 bg-primary px-5 py-6 transition-colors duration-500 hover:bg-[#0e1048] md:block md:p-10"
+              className={cn("group grid grid-cols-[2rem_1fr] gap-x-2 bg-primary px-5 py-6 transition-colors duration-500 hover:bg-[#0e1048] md:block md:p-10", (i%2) ===0 && "bg-[#0e1048]")}
             >
               <span className="pt-2 font-mono text-[11px] text-gold md:pt-0">0{i + 1}</span>
               <h3 className="font-heading text-2xl font-bold tracking-[-0.03em] md:mt-10 md:text-3xl">

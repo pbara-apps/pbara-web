@@ -41,7 +41,7 @@ export function PortalsMenu() {
         className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-white/80 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
       >
         <FiLock className="h-3 w-3" aria-hidden />
-        <span className="hidden sm:inline">Member portals</span>
+        <span className="hidden sm:inline">Portals</span>
         <span className="sm:hidden">Portals</span>
         <FiChevronDown
           className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}

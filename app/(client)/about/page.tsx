@@ -7,12 +7,10 @@ import {
   AboutPledge,
 } from "@/components/sections/AboutPageContent";
 import { MissionBand } from "@/components/sections/MissionBand";
-import { DirectorDesk } from "@/components/sections/DirectorDesk";
 import { StatsBar } from "@/components/sections/StatsBar";
 import { ClosingCta } from "@/components/sections/HomeSections";
 import { PageHero } from "@/components/site/PageHero";
 import { ButtonLink } from "@/components/site/primitives";
-import { fetchPublicDirectorDesk } from "@/lib/api/director-desk";
 import { fetchPublicHeroStats } from "@/lib/api/hero-stats";
 
 export const metadata: Metadata = {
@@ -37,10 +35,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [directorDesk, stats] = await Promise.all([
-    fetchPublicDirectorDesk(),
-    fetchPublicHeroStats(),
-  ]);
+  const stats = await fetchPublicHeroStats();
 
   return (
     <>
@@ -74,7 +69,6 @@ export default async function AboutPage() {
       <AboutObjectives />
       <AboutPledge />
       <StatsBar stats={stats} />
-      <DirectorDesk data={directorDesk} id="director" index="07" />
       <ClosingCta />
     </>
   );

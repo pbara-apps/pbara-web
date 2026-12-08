@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { ExecutiveCard } from "@/components/ui/ExecutiveCard";
 import { PersonPhoto } from "@/components/site/PersonPhoto";
 import { ImageReveal, Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { useGetPublicExecutives } from "@/service/apis/executive";
 import { executives as fallbackExecutives } from "@/data/executives";
 import { formatChurchName } from "@/lib/format";
+import { cn } from "@/lib/cn";
 import type { Executive } from "@/types";
 
 const nameKey = (name: string) =>
@@ -67,14 +68,65 @@ export function ExecutivesSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
+/**
+ * The Director's portrait set in an arch, standing on the frame's base, with
+ * a gold outline offset behind it and concentric rings around it.
+ * ImageReveal wraps its children in an `absolute inset-0` layer, so the
+ * centring has to happen here, inside that layer.
+ */
+function DirectorArch({ tone = "ink", children }: { tone?: "ink" | "mist"; children: ReactNode }) {
+  const ink = tone === "ink";
+  return (
+    <div className={cn("absolute inset-0 flex items-end justify-center overflow-hidden", ink ? "bg-ink" : "bg-mist")}>
+      {ink ? (
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-3/4 bg-[radial-gradient(ellipse_at_bottom,rgba(212,175,54,0.22),transparent_65%)]"
+        />
+      ) : null}
+
+      {/* Concentric rings, centred on the arch. */}
+      <span
+        aria-hidden
+        className={cn(
+          "absolute bottom-0 left-1/2 aspect-[4/5] h-[104%] -translate-x-1/2 rounded-t-full border border-b-0",
+          ink ? "border-white/[0.07]" : "border-black/[0.05]",
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute bottom-0 left-1/2 aspect-[4/5] h-[94%] -translate-x-1/2 rounded-t-full border border-b-0 border-dashed",
+          ink ? "border-gold/25" : "border-black/[0.07]",
+        )}
+      />
+
+      <div className="relative aspect-[4/5] h-[84%] max-w-[82%]">
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-0 translate-x-3 -translate-y-3 rounded-t-full border border-b-0",
+            ink ? "border-gold/70" : "border-black/10",
+          )}
+        />
+        <div className={cn("absolute inset-0 overflow-hidden rounded-t-full", ink ? "bg-primary" : "animate-pulse bg-white/70")}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Wide editorial card for the Director. */
 export function DirectorFeature({ director }: { director: Executive }) {
   return (
     <article className="grid overflow-hidden rounded-xl bg-ink text-white md:grid-cols-12">
       <ImageReveal className="aspect-square md:col-span-5 md:aspect-auto md:min-h-[30rem]">
-        <PersonPhoto src={director.image} name={director.name} />
+        <DirectorArch>
+          <PersonPhoto src={director.image} name={director.name} />
+        </DirectorArch>
       </ImageReveal>
-      <div className="flex flex-col justify-between gap-6 p-6 md:col-span-7 md:gap-10 md:p-12">
+      <div className="flex flex-col justify-end gap-6 p-6 md:col-span-7 md:gap-10 md:p-12">
         <p className="eyebrow text-gold">Director · Executive council</p>
         <div>
           <h3 className="display-md text-[clamp(1.75rem,8vw,2.25rem)] text-balance md:text-[clamp(1.875rem,3.4vw,3rem)]">{director.name}</h3>
@@ -91,11 +143,39 @@ export function DirectorFeature({ director }: { director: Executive }) {
   );
 }
 
+export function DirectorFeatureSkeleton() {
+  return (
+    <article className="grid overflow-hidden rounded-xl bg-mist md:grid-cols-12" aria-hidden>
+      <div className="relative aspect-square md:col-span-5 md:aspect-auto md:min-h-[30rem]">
+        <DirectorArch tone="mist">{null}</DirectorArch>
+      </div>
+      <div className="flex flex-col justify-end gap-6 p-6 md:col-span-7 md:gap-10 md:p-12">
+        <div className="h-3 w-48 animate-pulse rounded-full bg-black/5" />
+        <div>
+          <div className="h-10 w-4/5 animate-pulse rounded-full bg-black/5 md:h-12" />
+          <div className="mt-4 h-4 w-56 animate-pulse rounded-full bg-black/5" />
+        </div>
+        <div className="max-w-md space-y-2 border-t border-black/5 pt-6">
+          <div className="h-3 w-full animate-pulse rounded-full bg-black/5" />
+          <div className="h-3 w-3/4 animate-pulse rounded-full bg-black/5" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 /** Full council for the /executives page. */
 export function CurrentExecutivesGrid() {
   const { executives, director, isLoading } = useExecutives();
 
-  if (isLoading) return <ExecutivesSkeleton count={8} />;
+  if (isLoading) {
+    return (
+      <div className="space-y-10 md:space-y-16">
+        <DirectorFeatureSkeleton />
+        <ExecutivesSkeleton count={8} />
+      </div>
+    );
+  }
 
   if (executives.length === 0) {
     return (
