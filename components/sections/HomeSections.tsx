@@ -323,7 +323,6 @@ export function ClosingCta() {
             <ButtonLink href="/chapters" variant="gold">
               Find your church&apos;s chapter
             </ButtonLink>
-           
           </div>
         </Reveal>
       </div>
